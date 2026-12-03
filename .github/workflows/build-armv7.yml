@@ -25,15 +25,23 @@ jobs:
       - name: Aceitar licenças do Android SDK
         run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
 
-      - name: Dar permissão ao Gradle
-        run: chmod +x gradlew
-
       - name: Compilar APK Debug
-        run: ./gradlew assembleDebug
+        run: |
+          GRADLEW_PATH=$(find . -maxdepth 3 -name "gradlew" | head -n 1)
+          if [ -n "$GRADLEW_PATH" ]; then
+            DIR=$(dirname "$GRADLEW_PATH")
+            cd "$DIR"
+            chmod +x gradlew
+            ./gradlew assembleDebug
+          else
+            BUILD_FILE=$(find . -maxdepth 3 -name "build.gradle*" | head -n 1)
+            cd $(dirname "$BUILD_FILE")
+            gradle assembleDebug
+          fi
 
       - name: Disponibilizar APK para download
         uses: actions/upload-artifact@v4
         with:
           name: BuusFury-Thor-ARMv7
-          path: app/build/outputs/apk/debug/*.apk
+          path: "**/build/outputs/apk/debug/*.apk"
           
