@@ -51,8 +51,8 @@ jobs:
           cd "$DIR"
           chmod +x gradlew
           ./gradlew assembleDebug --console=plain > build.log 2>&1 || {
-            echo "=== MENSAGEM DO CMAKE ==="
-            grep -A 5 "CMake Error" build.log | head -n 25
+            echo "=== ULTIMAS LINHAS DO LOG ==="
+            tail -n 25 build.log
             exit 1
           }
 
