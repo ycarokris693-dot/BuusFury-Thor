@@ -19,7 +19,7 @@ jobs:
           git submodule foreach --recursive 'git submodule update --init || true'
           git submodule update --init gbarecomp || true
           if [ -d "gbarecomp" ]; then
-            git -C gbarecomp submodule update --init platform/android/third_party/SDL || true
+            git -C gbarecomp submodule update --init --recursive || true
           fi
 
       - name: Forçar arquitetura ARMv7 (32 bits)
@@ -51,8 +51,8 @@ jobs:
           cd "$DIR"
           chmod +x gradlew
           ./gradlew assembleDebug --console=plain > build.log 2>&1 || {
-            echo "=== ERRO EXATO ==="
-            grep -i -E "CMake Error|error:|FAILED:|What went wrong:" build.log | grep -v "org.gradle" | tail -n 25
+            echo "=== MENSAGEM DO CMAKE ==="
+            grep -A 5 "CMake Error" build.log | head -n 25
             exit 1
           }
 
