@@ -47,11 +47,19 @@ jobs:
             DIR=$(dirname "$GRADLEW_PATH")
             cd "$DIR"
             chmod +x gradlew
-            ./gradlew assembleDebug
+            ./gradlew assembleDebug --console=plain > build.log 2>&1 || {
+              echo "=== RESUMO DO ERRO ==="
+              grep -i -E "error:|failed|what went wrong|caused by:" build.log | grep -v "org.gradle" | tail -n 35
+              exit 1
+            }
           else
             BUILD_FILE=$(find . -maxdepth 3 -name "build.gradle*" | head -n 1)
             cd $(dirname "$BUILD_FILE")
-            gradle assembleDebug
+            gradle assembleDebug --console=plain > build.log 2>&1 || {
+              echo "=== RESUMO DO ERRO ==="
+              grep -i -E "error:|failed|what went wrong|caused by:" build.log | grep -v "org.gradle" | tail -n 35
+              exit 1
+            }
           fi
 
       - name: Disponibilizar APK para download
