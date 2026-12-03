@@ -22,9 +22,13 @@ jobs:
             git -C gbarecomp submodule update --init --recursive || true
           fi
 
-      - name: Forçar arquitetura ARMv7 (32 bits)
+      - name: Ajustar build.gradle para ARMv7 e SDK 34
         run: |
           find . -maxdepth 4 -name "build.gradle*" -exec sed -i "s/'arm64-v8a'/'armeabi-v7a'/g; s/\"arm64-v8a\"/\"armeabi-v7a\"/g" {} +
+          APP_GRADLE=$(find . -maxdepth 4 -path "*/app/build.gradle*" | head -n 1)
+          if [ -n "$APP_GRADLE" ]; then
+            sed -i 's/android {/android {\n    compileSdkVersion 34/g' "$APP_GRADLE"
+          fi
 
       - name: Configurar Java 17
         uses: actions/setup-java@v4
