@@ -31,6 +31,15 @@ jobs:
       - name: Aceitar licenças do Android SDK
         run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
 
+      - name: Criar ícone padrão do app (ic_launcher)
+        run: |
+          RES_DIR=$(find . -maxdepth 4 -type d -name "res" | head -n 1)
+          if [ -n "$RES_DIR" ]; then
+            mkdir -p "$RES_DIR/mipmap-hdpi"
+            echo "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==" | base64 -d > "$RES_DIR/mipmap-hdpi/ic_launcher.png"
+            cp "$RES_DIR/mipmap-hdpi/ic_launcher.png" "$RES_DIR/mipmap-hdpi/ic_launcher_round.png"
+          fi
+
       - name: Compilar APK Debug
         run: |
           GRADLEW_PATH=$(find . -maxdepth 3 -name "gradlew" | head -n 1)
