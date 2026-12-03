@@ -57,10 +57,12 @@ tasks.named('preBuild').configure { dependsOn(stageThorMenuAssets) }
 android {
     defaultConfig {
         testInstrumentationRunner 'org.novapowers.buusfury.thor.ThorLayoutInstrumentation'
+    ndk {
+        abiFilters 'armeabi-v7a', 'arm64-v8a'
+    }
     }
     sourceSets.main.java.srcDir file('src/main/java')
     // Stage a filtered tree: AGP's asset merger does not honor source-set excludes.
-    // The original text-bearing templates remain locally available as references.
     sourceSets.debug.assets.srcDirs = [thorMenuAssets]
     sourceSets.main.manifest.srcFile file('src/main/AndroidManifest.xml')
     compileOptions {
