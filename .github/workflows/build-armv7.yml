@@ -13,8 +13,14 @@ jobs:
       - name: Baixar código-fonte
         uses: actions/checkout@v4
 
-      - name: Baixar submódulos disponíveis
-        run: git submodule update --init --recursive || true
+      - name: Baixar submódulos e SDL
+        run: |
+          git submodule sync --recursive || true
+          git submodule foreach --recursive 'git submodule update --init || true'
+          git submodule update --init gbarecomp || true
+          if [ -d "gbarecomp" ]; then
+            git -C gbarecomp submodule update --init platform/android/third_party/SDL || true
+          fi
 
       - name: Configurar Java 17
         uses: actions/setup-java@v4
