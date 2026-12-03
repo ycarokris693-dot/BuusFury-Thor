@@ -44,28 +44,31 @@ if (thorDebugKeystore) {
 }
 
 // Reuse the shared SDL/import shell, then add this game's display controller.
-def thorMenuAssets = layout.buildDirectory.dir('generated/thor-menu-assets')
-def stageThorMenuAssets = tasks.register('stageThorMenuAssets', Sync) {
-    from(file('src/main/assets')) {
-        exclude 'plantilla_habilidades.png', 'plantilla_diario.png',
-                'plantilla_inventario.png', 'equipo_ref/equipo_plantilla.png',
-                'estado-plantilla.png', 'thor_maps/**'
+def thorMenuAssets = layout.buildDirectory.dir ( ' generated / thor-menu-assets' )
+def stageThorMenuAssets = tarefas. registrar ( 'stageThorMenuAssets' , Sincronizar) {
+    from(file( 'src/main/assets' )) {
+        excluir 'plantilla_habilidades.png' , 'plantilla_diario.png' ,
+                'plantilla_inventario.png' , 'equipo_ref/equipo_plantilla.png' ,
+                'estado-plantilla.png' , 'thor_maps/**'
     }
-    into(thorMenuAssets)
+    em(thorMenuAssets)
 }
-tasks.named('preBuild').configure { dependsOn(stageThorMenuAssets) }
+tarefas.nomeadas ( 'preBuild' ) .configure { dependsOn(stageThorMenuAssets) }
 android {
     defaultConfig {
         testInstrumentationRunner 'org.novapowers.buusfury.thor.ThorLayoutInstrumentation'
-    }
-    sourceSets.main.java.srcDir file('src/main/java')
-    // Stage a filtered tree: AGP's asset merger does not honor source-set excludes.
-    // The original text-bearing templates remain locally available as references.
-    sourceSets.debug.assets.srcDirs = [thorMenuAssets]
-    sourceSets.main.manifest.srcFile file('src/main/AndroidManifest.xml')
+    ndk {
+        abiFilters 'armeabi-v7a', 'arm64-v8a'
+        }
+        }
+    sourceSets.main.java.srcDir file( ' src / main / java ' )
+    // Preparar uma árvore filtrada: a fusão de ativos do AGP não respeita as exclusões do conjunto de origem.
+    // Os modelos originais contendo o texto permanecem disponíveis localmente como referência.
+    sourceSets.debug.assets.srcDirs = [ thorMenuAssets ]​​
+    sourceSets.main.manifest.srcFile file ( ' src / main/ AndroidManifest.xml ' )
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_17
-        targetCompatibility JavaVersion.VERSION_17
+        sourceCompatibility JavaVersion. VERSION_17
+        targetCompatibility JavaVersion. VERSION_17
     }
 }
 
