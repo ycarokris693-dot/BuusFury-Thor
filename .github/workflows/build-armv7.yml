@@ -13,22 +13,19 @@ jobs:
       - name: Baixar código-fonte
         uses: actions/checkout@v4
 
-      - name: Baixar submódulos e SDL
+      - name: Baixar submódulos e garantir SDL2
         run: |
           git submodule sync --recursive || true
-          git submodule foreach --recursive 'git submodule update --init || true'
-          git submodule update --init gbarecomp || true
-          if [ -d "gbarecomp" ]; then
-            git -C gbarecomp submodule update --init --recursive || true
+          git submodule update --init --recursive || true
+          if [ ! -f "gbarecomp/platform/android/third_party/SDL/Android.mk" ] && [ ! -f "gbarecomp/platform/android/third_party/SDL/CMakeLists.txt" ]; then
+            rm -rf gbarecomp/platform/android/third_party/SDL
+            mkdir -p gbarecomp/platform/android/third_party
+            git clone --depth 1 --branch release-2.30.10 https://github.com gbarecomp/platform/android/third_party/SDL
           fi
 
-      - name: Ajustar build.gradle para ARMv7 e SDK 34
+      - name: Forçar arquitetura ARMv7 (32 bits)
         run: |
           find . -maxdepth 4 -name "build.gradle*" -exec sed -i "s/'arm64-v8a'/'armeabi-v7a'/g; s/\"arm64-v8a\"/\"armeabi-v7a\"/g" {} +
-          APP_GRADLE=$(find . -maxdepth 4 -path "*/app/build.gradle*" | head -n 1)
-          if [ -n "$APP_GRADLE" ]; then
-            sed -i 's/android {/android {\n    compileSdkVersion 34/g' "$APP_GRADLE"
-          fi
 
       - name: Configurar Java 17
         uses: actions/setup-java@v4
